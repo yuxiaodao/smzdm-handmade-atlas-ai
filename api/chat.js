@@ -1,6 +1,6 @@
 const MAX_TURNS = Number(process.env.MAX_TURNS || 10);
 const MAX_MESSAGE_CHARS = Number(process.env.MAX_MESSAGE_CHARS || 1200);
-const MAX_OUTPUT_TOKENS = Number(process.env.MAX_OUTPUT_TOKENS || 220);
+const MAX_OUTPUT_TOKENS = Number(process.env.MAX_OUTPUT_TOKENS || 500);
 const origins = (process.env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean);
 
 const instructions = `
@@ -50,8 +50,9 @@ async function openhubs(messages) {
   if (!raw.trim()) throw new Error(`OpenHubs returned an empty body from ${url}`);
   let data;
   try { data = JSON.parse(raw); } catch (error) { throw new Error(`OpenHubs returned non-JSON from ${url}: ${raw.slice(0, 240)}`); }
-  const text = data.choices?.[0]?.message?.content;
-  if (!text) throw new Error(`OpenHubs returned no choices: ${raw.slice(0, 240)}`);
+  const message = data.choices?.[0]?.message;
+  const text = message?.content;
+  if (!text) throw new Error(`OpenHubs returned no final content: ${JSON.stringify({ finish_reason: data.choices?.[0]?.finish_reason, has_reasoning: Boolean(message?.reasoning_content) })}`);
   return { text, usage: data.usage || null };
 }
 
