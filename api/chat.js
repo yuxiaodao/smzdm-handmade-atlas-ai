@@ -41,14 +41,17 @@ async function supabase(path, options = {}) {
 
 async function openhubs(messages) {
   const base = (process.env.OPENHUBS_BASE_URL || '').replace(/\/+$/, '');
-  const path = process.env.OPENHUBS_CHAT_PATH || '/v1/chat/completions';
+  const path = process.env.OPENHUBS_CHAT_PATH || '/chat/completions';
   if (!process.env.OPENHUBS_API_KEY || !base || !process.env.OPENHUBS_MODEL) throw new Error('OpenHubs environment variables are incomplete');
   const url = base.endsWith('/chat/completions') ? base : `${base}${path}`;
   const response = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENHUBS_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: process.env.OPENHUBS_MODEL, messages, temperature: 0.7, max_tokens: MAX_OUTPUT_TOKENS }) });
-  if (!response.ok) throw new Error(`OpenHubs ${response.status}: ${await response.text()}`);
-  const data = await response.json();
+  const raw = await response.text();
+  if (!response.ok) throw new Error(`OpenHubs ${response.status}: ${raw.slice(0, 240)}`);
+  if (!raw.trim()) throw new Error(`OpenHubs returned an empty body from ${url}`);
+  let data;
+  try { data = JSON.parse(raw); } catch (error) { throw new Error(`OpenHubs returned non-JSON from ${url}: ${raw.slice(0, 240)}`); }
   const text = data.choices?.[0]?.message?.content;
-  if (!text) throw new Error('OpenHubs returned an empty response');
+  if (!text) throw new Error(`OpenHubs returned no choices: ${raw.slice(0, 240)}`);
   return { text, usage: data.usage || null };
 }
 
