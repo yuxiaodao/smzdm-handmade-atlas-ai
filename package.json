@@ -1,0 +1,9 @@
+{
+  "name": "smzdm-handmade-atlas-ai",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Backend API for the 2026 handmade stories atlas",
+  "engines": {
+    "node": ">=18"
+  }
+}
