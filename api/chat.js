@@ -31,7 +31,7 @@ function topic(message) {
 
 async function supabase(path, options = {}) {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  const response = await fetch(`${process.env.SUPABASE_URL.replace(/\\/$/, '')}/rest/v1/${path}`, {
+  const response = await fetch(`${process.env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/${path}`, {
     ...options,
     headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json', ...(options.headers || {}) },
   });
@@ -40,7 +40,7 @@ async function supabase(path, options = {}) {
 }
 
 async function openhubs(messages) {
-  const base = (process.env.OPENHUBS_BASE_URL || '').replace(/\\/$/, '');
+  const base = (process.env.OPENHUBS_BASE_URL || '').replace(/\/+$/, '');
   const path = process.env.OPENHUBS_CHAT_PATH || '/v1/chat/completions';
   if (!process.env.OPENHUBS_API_KEY || !base || !process.env.OPENHUBS_MODEL) throw new Error('OpenHubs environment variables are incomplete');
   const url = base.endsWith('/chat/completions') ? base : `${base}${path}`;
